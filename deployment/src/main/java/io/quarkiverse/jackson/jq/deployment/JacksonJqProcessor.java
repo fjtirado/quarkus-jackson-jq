@@ -1,13 +1,11 @@
 package io.quarkiverse.jackson.jq.deployment;
 
-import java.lang.constant.ClassDesc;
 import java.util.List;
 
 import jakarta.inject.Singleton;
 
 import io.quarkiverse.jackson.jq.EnvironmentBuilderFactory;
 import io.quarkiverse.jackson.jq.EnvironmentProducer;
-import io.quarkiverse.jackson.jq.internal.JacksonJqJsonMapperBuilderCustomizer;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
@@ -17,8 +15,6 @@ import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
-import io.quarkus.gizmo2.creator.BlockCreator;
-import io.quarkus.jackson.JsonMapperBuilderCustomizer;
 import net.thisptr.jackson.jq.v2.core.Environment;
 import net.thisptr.jackson.jq.v2.spi.Function;
 import net.thisptr.jackson.jq.v2.spi.JqLibrary;
@@ -56,16 +52,6 @@ class JacksonJqProcessor {
         syntheticBeansBuildItemProducer.produce(SyntheticBeanBuildItem.configure(EnvironmentBuilderFactory.class)
                 .serviceValue(EnvironmentBuilderFactory.class, "environment-builder-factory")
                 .scope(Singleton.class)
-                .unremovable()
-                .done());
-
-        syntheticBeansBuildItemProducer.produce(SyntheticBeanBuildItem.create(JacksonJqJsonMapperBuilderCustomizer.class)
-                .addType(JsonMapperBuilderCustomizer.class)
-                .scope(Singleton.class)
-                .creator(cg -> {
-                    BlockCreator bc = cg.createMethod();
-                    bc.return_(bc.new_(ClassDesc.of(JacksonJqJsonMapperBuilderCustomizer.class.getName())));
-                })
                 .unremovable()
                 .done());
 
